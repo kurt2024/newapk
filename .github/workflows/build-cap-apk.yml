@@ -26,12 +26,12 @@ jobs:
           fi
           if [ ! -f "capacitor.config.json" ]; then
             cat << 'EOF' > capacitor.config.json
-{
-  "appId": "com.fiko.piyasarobotu",
-  "appName": "Piyasa Robotu",
-  "webDir": "www"
-}
-EOF
+          {
+            "appId": "com.fiko.piyasarobotu",
+            "appName": "Piyasa Robotu",
+            "webDir": "www"
+          }
+          EOF
           fi
 
       - name: Set up Node.js 20
