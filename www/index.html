@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KurtFinans Pro — Dolar • Euro • Altın Düşünen Karar &amp; Risk Asistanı</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --panel: #131722;
+      --card: #1a202e;
+      --input-bg: #0e121b;
+      --border: #283044;
+      --border-hover: #3a4563;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --usd: #10b981;
+      --eur: #3b82f6;
+      --gold: #f59e0b;
+      --wait: #a855f7;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.45;
+      padding: 14px;
+      padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-live { background: var(--usd); box-shadow: 0 0 10px var(--usd); }
+    .dot-fallback { background: var(--gold); box-shadow: 0 0 10px var(--gold); }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .source-pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .pill-live { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .pill-fallback { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-ai { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.4); }
+
+    .btn {
+      min-height: 38px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-hover); background: #22293b; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #0b0e14;
+      font-weight: 800;
+    }
+    .btn-primary:hover:not(:disabled) { background: #fbbf24; }
+
+    .btn-ai {
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      border-color: #a855f7;
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .btn-ai:hover:not(:disabled) { filter: brightness(1.08); }
+
+    .btn-big {
+      width: 100%;
+      min-height: 48px;
+      font-size: 14.5px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .action-grid { grid-template-columns: 1fr; }
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .decision-box {
+      background: var(--panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .decision-box.mode-USD { border-color: var(--usd); box-shadow: 0 10px 28px rgba(16, 185, 129, 0.14); }
+    .decision-box.mode-EUR { border-color: var(--eur); box-shadow: 0 10px 28px rgba(59, 130, 246, 0.14); }
+    .decision-box.mode-GOLD { border-color: var(--gold); box-shadow: 0 10px 28px rgba(245, 158, 11, 0.16); }
+    .decision-box.mode-WAIT { border-color: var(--wait); box-shadow: 0 10px 28px rgba(168, 85, 247, 0.14); }
+
+    .decision-verdict {
+      font-size: 25px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .verdict-USD { color: var(--usd); }
+    .verdict-EUR { color: var(--eur); }
+    .verdict-GOLD { color: var(--gold); }
+    .verdict-WAIT { color: #d8b4fe; }
+
+    .decision-reason {
+      font-size: 13px;
+      color: #cbd5e1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+    @media (max-width: 540px) {
+      .score-grid { grid-template-columns: 1fr; }
+    }
+
+    .score-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .score-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: #0d1018;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .thinking-box {
+      background: #0f131d;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .thinking-step {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      padding-left: 10px;
+      border-left: 2px solid var(--wait);
+    }
+    .thinking-step strong {
+      color: #d8b4fe;
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 2px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    select {
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--gold);
+    }
+
+    .flex-1 { flex: 1 1 200px; }
+
+    .alloc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 540px) {
+      .alloc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .alloc-item label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .alloc-item input {
+      width: 100%;
+    }
+
+    .risk-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .alert-pill {
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+    }
+    .alert-warn { border-color: rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.1); color: #fde68a; }
+    .alert-danger { border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.1); color: #fecaca; }
+    .alert-ok { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); color: #a7f3d0; }
+
+    .news-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .news-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .news-item.disabled-item { opacity: 0.45; }
+
+    .news-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .news-check {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--gold);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .news-headline {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .news-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 10.5px;
+    }
+    .tag-up { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .tag-down { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+    .tag-gold { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .tag-eur { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
+
+    .modal-drawer {
+      background: #0e121b;
+      border: 1px solid var(--border-hover);
+      border-radius: 12px;
+      padding: 13px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .modal-drawer.open { display: flex; }
+
+    .disclaimer {
+      font-size: 11px;
+      color: var(--dim);
+      text-align: center;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div>
+        <div class="brand-title">
+          <span id="statusDot" class="status-dot dot-fallback"></span>
+          <span>KurtFinans Pro — Düşünen Karar &amp; Risk Asistanı</span>
+        </div>
+        <div class="brand-sub">
+          <span id="sourcePill" class="source-pill pill-fallback">YEDEK ÖZET AKIŞ</span>
+          <span id="aiModePill" class="source-pill pill-ai">YEREL MANTIK MOTORU</span>
+          <span id="feedStatusText">Başlıklar hazırlanıyor...</span>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <select id="autoRefreshSelect" aria-label="Otomatik Yenileme">
+          <option value="0" selected>Oto-Yenile: Kapalı</option>
+          <option value="900000">Oto-Yenile: 15 dk</option>
+          <option value="1800000">Oto-Yenile: 30 dk</option>
+        </select>
+        <button id="btnToggleApiDrawer" type="button" class="btn">🔑 Gemini API Key</button>
+        <button id="btnFetchLive" type="button" class="btn">↻ Haberleri Yenile</button>
+      </div>
+    </header>
+
+    <section id="apiDrawer" class="modal-drawer">
+      <div class="card-header">
+        <span style="font-size:13px; font-weight:800;">İsteğe Bağlı Gemini API Anahtarı (Derin Akıl Yürütme İçin)</span>
+        <span id="apiKeyStatusBadge" class="badge">Anahtar Girilmedi (Yerel Motor Aktif)</span>
+      </div>
+      <div style="font-size:12px; color:var(--muted);">
+        API anahtarı olmadan da uygulama tam çalışır. Gemini API anahtarı eklerseniz <strong>"Düşünen Asistan"</strong> haberlerin arasındaki çelişkileri, merkez bankası satır aralarını ve portföy dağılımınızı doğrudan yapay zekâ ile yorumlar. Anahtar yalnızca tarayıcınızın yerel hafızasında (<code>localStorage</code>) saklanır.
+      </div>
+      <div class="input-row">
+        <input id="apiKeyInput" type="password" class="flex-1" placeholder="AIzaSy... şeklindeki Gemini API anahtarınızı yapıştırın" />
+        <button id="btnSaveApiKey" type="button" class="btn btn-primary">Kaydet</button>
+        <button id="btnClearApiKey" type="button" class="btn">Temizle</button>
+      </div>
+    </section>
+
+    <div class="grid-main">
+      <div class="col">
+        <section id="decisionBox" class="decision-box mode-WAIT">
+          <div class="card-header">
+            <span class="badge">NET KARAR ÇIKTISI</span>
+            <span id="analyzedCountBadge" class="badge">0 Haber Değerlendirildi</span>
+          </div>
+
+          <div id="decisionVerdict" class="decision-verdict verdict-WAIT">
+            DUR, BİR ŞEY YAPMA (BEKLE)
+          </div>
+
+          <div id="decisionReason" class="decision-reason">
+            Başlıkları kontrol edin ve <strong>"TOTALDE OLAN HABERLERİ DEĞERLENDİR"</strong> butonuna basın.
+          </div>
+
+          <div class="score-grid">
+            <div class="score-card">
+              <div class="score-top">
+                <span style="color:var(--usd);">DOLAR (USD)</span>
+                <span id="scoreUsdText">0 Puan</span>
+              </div>
+              <div class="bar-track"><div id="barUsd" class="bar-fill" style="background:var(--usd); width:50%;"></div></div>
+            </div>
+
+            <div class="score-card">
+              <div class="score-top">
+                <span style="color:var(--eur);">EURO (EUR)</span>
+                <span id="scoreEurText">0 Puan</span>
+              </div>
+              <div class="bar-track"><div id="barEur" class="bar-fill" style="background:var(--eur); width:50%;"></div></div>
+            </div>
+
+            <div class="score-card">
+              <div class="score-top">
+                <span style="color:var(--gold);">ALTIN (ONS/GRAM)</span>
+                <span id="scoreGoldText">0 Puan</span>
+              </div>
+              <div class="bar-track"><div id="barGold" class="bar-fill" style="background:var(--gold); width:50%;"></div></div>
+            </div>
+          </div>
+
+          <div class="action-grid">
+            <button id="btnEvaluateTotal" type="button" class="btn btn-primary btn-big">
+              ⚡ TOTALDE OLAN HABERLERİ DEĞERLENDİR
+            </button>
+            <button id="btnDeepThink" type="button" class="btn btn-ai btn-big">
+              🧠 DÜŞÜNEN ASİSTAN YORUMLASIN
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">Toplanan Başlıklar &amp; Veri Girişi</span>
+            <span id="newsCountBadge" class="badge">0 Başlık</span>
+          </div>
+
+          <div class="input-row">
+            <input id="customHeadlineInput" type="text" class="flex-1" placeholder="Yeni haber veya veri yazın (Örn: ECB faiz indirdi / Orta Doğu'da ateşkes)..." />
+            <button id="btnAddHeadline" type="button" class="btn">+ Ekle</button>
+          </div>
+
+          <div id="newsList" class="news-list"></div>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">🧠 Düşünen Asistan Analiz Zinciri</span>
+            <span id="thinkingEngineTag" class="badge">Adım Adım Muhakeme</span>
+          </div>
+
+          <div id="thinkingOutput" class="thinking-box">
+            <div class="thinking-step">
+              <strong>1. Güç Dengesi &amp; Çelişki Tespiti</strong>
+              Analiz için hazır. Sağdaki veya alttaki değerlendirme butonuna bastığınızda zıt sinyaller ayrıştırılır.
+            </div>
+            <div class="thinking-step">
+              <strong>2. Tuzak &amp; Beklenti Fiyatlaması</strong>
+              Haberin piyasada zaten fiyatlanıp fiyatlanmadığı ve ters tepki riski kontrol edilir.
+            </div>
+            <div class="thinking-step">
+              <strong>3. Nihai Aksiyon &amp; Risk Sınırı</strong>
+              Portföy ağırlığınıza göre tek seferde hamle mi yoksa kademeli geçiş/bekleme mi gerektiği önerilir.
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="card-title">🛡️ Mevcut Dağılım &amp; Risk Kuralların</span>
+            <span id="allocTotalBadge" class="badge">Toplam: %100</span>
+          </div>
+
+          <div class="alloc-grid">
+            <div class="alloc-item">
+              <label for="pctUsd" style="color:var(--usd);">Dolar %</label>
+              <input id="pctUsd" type="number" min="0" max="100" value="35" />
+            </div>
+            <div class="alloc-item">
+              <label for="pctEur" style="color:var(--eur);">Euro %</label>
+              <input id="pctEur" type="number" min="0" max="100" value="20" />
+            </div>
+            <div class="alloc-item">
+              <label for="pctGold" style="color:var(--gold);">Altın %</label>
+              <input id="pctGold" type="number" min="0" max="100" value="35" />
+            </div>
+            <div class="alloc-item">
+              <label for="pctTry" style="color:var(--muted);">TL Nakit %</label>
+              <input id="pctTry" type="number" min="0" max="100" value="10" />
+            </div>
+          </div>
+
+          <div class="input-row">
+            <select id="riskProfileSelect" class="flex-1">
+              <option value="conservative">Temkinli (Önce Sermayeyi Koru, Kademeli Geç)</option>
+              <option value="balanced" selected>Dengeli (Net Sinyalde %10–15 Kaydırma)</option>
+              <option value="aggressive">Atak (Güçlü Trendde Hızlı Pozisyon)</option>
+            </select>
+          </div>
+
+          <div id="riskAlertsBox" class="risk-alerts"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      Not: Bu uygulama kişisel haber takibi, kural tabanlı risk denetimi ve yapay zekâ destekli senaryo değerlendirmesi sunar; yatırım tavsiyesi değildir.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_API = 'kurtfinans_gemini_api_key_v1';
+      const STORAGE_KEY_PORTFOLIO = 'kurtfinans_portfolio_v1';
+
+      const fallbackCurrentHeadlines = [
+        {
+          id: 'h1',
+          source: 'Küresel Faiz',
+          time: 'Güncel',
+          title: 'FED politika faizini %4,00–4,25 aralığına çekti, DXY 105,5 bandında güçlü seyrini koruyor',
+          checked: true
+        },
+        {
+          id: 'h2',
+          source: 'Yurt İçi PPK',
+          time: 'Güncel',
+          title: 'TCMB politika faizini %36 seviyesinde sabit tuttu, sıkı duruş mesajı verildi',
+          checked: true
+        },
+        {
+          id: 'h3',
+          source: 'Avrupa & Parite',
+          time: 'Güncel',
+          title: 'Piyasalar 17 Aralık ECB faiz kararına odaklandı; EUR/USD 1,0776 seviyesinde dengeleniyor',
+          checked: true
+        },
+        {
+          id: 'h4',
+          source: 'Emtia & Ons',
+          time: 'Güncel',
+          title: 'Yüksek ABD tahvil faizleri ve ETF çıkışları ons altın üzerinde kısa vadeli baskı kuruyor',
+          checked: true
+        },
+        {
+          id: 'h5',
+          source: 'Jeopolitik & Gram',
+          time: 'Güncel',
+          title: 'Jeopolitik belirsizlikler ve enerji fiyatlarındaki dalgalanma gram altında güvenli liman talebini canlı tutuyor',
+          checked: true
+        }
+      ];
+
+      let headlines = [];
+      let isLiveFeedActive = false;
+      let autoRefreshTimer = null;
+
+      function analyzeSingleHeadline(text) {
+        const t = text.toLocaleLowerCase('tr-TR');
+        let usd = 0;
+        let eur = 0;
+        let gold = 0;
+        const tags = [];
+
+        if (/(fed|powell|abd enflasyon|tüfe|tarım dışı|istihdam|dxy|tahvil)/i.test(t)) {
+          if (/(artır|şahin|yüksek|sıcak|güçlü|sıkı|baskı)/i.test(t)) {
+            usd += 3;
+            gold -= 2;
+            eur -= 1;
+            tags.push({ label: 'Dolar +3', cls: 'tag-up' });
+            tags.push({ label: 'Altın -2', cls: 'tag-down' });
+          } else if (/(indir|güvercin|düş|soğu|zayıf|gevşe)/i.test(t)) {
+            usd -= 2;
+            gold += 3;
+            eur += 2;
+            tags.push({ label: 'Altın +3', cls: 'tag-gold' });
+            tags.push({ label: 'Euro +2', cls: 'tag-eur' });
+          } else {
+            usd += 1;
+            tags.push({ label: 'Dolar +1', cls: 'tag-up' });
+          }
+        }
+
+        if (/(ecb|lagarde|avrupa merkez|euro bölgesi|eur\/usd|parite)/i.test(t)) {
+          if (/(artır|şahin|toparlan|güçl|yüksel)/i.test(t)) {
+            eur += 3;
+            tags.push({ label: 'Euro +3', cls: 'tag-eur' });
+          } else if (/(indir|güvercin|resesyon|durgun|zayıf|düş)/i.test(t)) {
+            eur -= 2;
+            usd += 1;
+            tags.push({ label: 'Euro -2', cls: 'tag-down' });
+          } else {
+            eur += 1;
+            tags.push({ label: 'Euro +1', cls: 'tag-eur' });
+          }
+        }
+
+        if (/(tcmb|merkez bankası|ppk|enflasyon|rezerv|kur|tl)/i.test(t)) {
+          if (/(sabit|sıkı|artır|rezerv art)/i.test(t)) {
+            usd -= 1;
+            eur -= 1;
+            tags.push({ label: 'Kur Freni -1', cls: 'tag-down' });
+          } else if (/(indir|gevşe|açık|enflasyon yüksek|kur art)/i.test(t)) {
+            usd += 2;
+            eur += 2;
+            gold += 2;
+            tags.push({ label: 'Döviz/Altın +2', cls: 'tag-up' });
+          }
+        }
+
+        if (/(savaş|gerilim|saldırı|füze|orta doğu|kriz|jeopolitik|güvenli liman|petrol|brent)/i.test(t)) {
+          if (/(ateşkes|anlaşma|yumuşa|barış)/i.test(t)) {
+            gold -= 2;
+            tags.push({ label: 'Altın -2 (Yumuşama)', cls: 'tag-down' });
+          } else {
+            gold += 3;
+            usd += 1;
+            tags.push({ label: 'Altın +3 (Güvenli Liman)', cls: 'tag-gold' });
+          }
+        }
+
+        if (/(altın|ons|gram|etf)/i.test(t)) {
+          if (/(çıkış|satış|baskı|gerile|düş)/i.test(t)) {
+            gold -= 2;
+            tags.push({ label: 'Altın -2', cls: 'tag-down' });
+          } else if (/(rekor|alım|yüksel|talep|fırla)/i.test(t)) {
+            gold += 3;
+            tags.push({ label: 'Altın +3', cls: 'tag-gold' });
+          }
+        }
+
+        if (tags.length === 0) {
+          tags.push({ label: 'Nötr / İzleme', cls: 'tag-eur' });
+        }
+
+        return { usd, eur, gold, tags };
+      }
+
+      function updateSourceBanner(isLive, msg) {
+        isLiveFeedActive = isLive;
+        const dot = document.getElementById('statusDot');
+        const pill = document.getElementById('sourcePill');
+        const txt = document.getElementById('feedStatusText');
+
+        dot.className = `status-dot ${isLive ? 'dot-live' : 'dot-fallback'}`;
+        pill.className = `source-pill ${isLive ? 'pill-live' : 'pill-fallback'}`;
+        pill.textContent = isLive ? 'CANLI RSS AKIŞI' : 'YEREL GÜNCEL ÖZET';
+        txt.textContent = msg;
+      }
+
+      async function fetchLiveHeadlines() {
+        const btn = document.getElementById('btnFetchLive');
+        btn.disabled = true;
+        document.getElementById('feedStatusText').textContent = 'Canlı ekonomi başlıkları kontrol ediliyor...';
+
+        const rssUrl = encodeURIComponent('https://news.google.com/rss/search?q=dolar+euro+altın+fed+tcmb&hl=tr&gl=TR&ceid=TR:tr');
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`;
+
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5000);
+          const res = await fetch(apiUrl, { signal: controller.signal });
+          clearTimeout(timer);
+
+          if (!res.ok) throw new Error('Ağ yanıtı alınamadı');
+          const data = await res.json();
+
+          if (data && Array.isArray(data.items) && data.items.length > 0) {
+            headlines = data.items.slice(0, 8).map((item, idx) => ({
+              id: `live_${Date.now()}_${idx}`,
+              source: item.author || 'Google News',
+              time: item.pubDate ? item.pubDate.slice(11, 16) : 'Canlı',
+              title: item.title.replace(/\s+-\s+[^-]+$/, '').trim(),
+              checked: true
+            }));
+            const nowStr = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+            updateSourceBanner(true, `Canlı akıştan ${headlines.length} başlık çekildi (Son kontrol: ${nowStr})`);
+          } else {
+            throw new Error('Boş akış');
+          }
+        } catch (_) {
+          if (headlines.length === 0) {
+            headlines = fallbackCurrentHeadlines.map((x) => ({ ...x }));
+          }
+          updateSourceBanner(false, 'Dış akışa erişilemediği için güncel piyasa özeti başlıkları yüklendi.');
+        } finally {
+          btn.disabled = false;
+          renderNewsList();
+          evaluateTotalHeadlines();
+        }
+      }
+
+      function configureAutoRefresh() {
+        if (autoRefreshTimer) {
+          clearInterval(autoRefreshTimer);
+          autoRefreshTimer = null;
+        }
+        const ms = Number(document.getElementById('autoRefreshSelect').value) || 0;
+        if (ms > 0) {
+          autoRefreshTimer = setInterval(() => {
+            fetchLiveHeadlines();
+          }, ms);
+        }
+      }
+
+      function getPortfolioState() {
+        const usd = Math.max(0, Number(document.getElementById('pctUsd').value) || 0);
+        const eur = Math.max(0, Number(document.getElementById('pctEur').value) || 0);
+        const gold = Math.max(0, Number(document.getElementById('pctGold').value) || 0);
+        const tryCash = Math.max(0, Number(document.getElementById('pctTry').value) || 0);
+        const profile = document.getElementById('riskProfileSelect').value;
+        return { usd, eur, gold, tryCash, total: usd + eur + gold + tryCash, profile };
+      }
+
+      function evaluateRiskRules(decisionKey) {
+        const p = getPortfolioState();
+        localStorage.setItem(STORAGE_KEY_PORTFOLIO, JSON.stringify(p));
+
+        const totalBadge = document.getElementById('allocTotalBadge');
+        totalBadge.textContent = `Toplam: %${p.total}`;
+        totalBadge.style.color = p.total === 100 ? '#6ee7b7' : '#fca5a5';
+
+        const alerts = [];
+
+        if (p.total !== 100) {
+          alerts.push({
+            cls: 'alert-danger',
+            text: `⚠️ Dağılım toplamı %${p.total}. Sağlıklı risk ölçümü için toplamı %100'e tamamlayın.`
+          });
+        }
+
+        const maxAsset = Math.max(p.usd, p.eur, p.gold);
+        if (maxAsset > 60) {
+          alerts.push({
+            cls: 'alert-warn',
+            text: `⚠️ Tek varlık yoğunlaşması yüksek (%${maxAsset}). Ani merkez bankası veya jeopolitik ters harekette sert dalgalanma riski var.`
+          });
+        }
+
+        const day = new Date().getDay();
+        const hour = new Date().getHours();
+        if ((day === 5 && hour >= 18) || day === 6 || day === 0) {
+          alerts.push({
+            cls: 'alert-warn',
+            text: '🕒 Hafta sonu / kapanış penceresi: Banka ve kuyumcu makasları geniş olabilir; acil değilse piyasa açılışını beklemek daha sağlıklıdır.'
+          });
+        }
+
+        if (decisionKey === 'USD' && p.usd >= 55) {
+          alerts.push({
+            cls: 'alert-ok',
+            text: `✅ Sinyal Dolar yönünde ancak portföyünüzde Dolar zaten %${p.usd} ağırlıkta; ek alımda kademeli kalın.`
+          });
+        } else if (decisionKey === 'EUR' && p.eur >= 50) {
+          alerts.push({
+            cls: 'alert-ok',
+            text: `✅ Sinyal Euro yönünde ancak Euro payınız zaten %${p.eur}; parite kararları öncesi aşırı yüklenmeyin.`
+          });
+        } else if (decisionKey === 'GOLD' && p.gold >= 55) {
+          alerts.push({
+            cls: 'alert-ok',
+            text: `✅ Sinyal Altın yönünde ancak Altın payınız zaten %${p.gold}; geri çekilmelerde parça parça ekleme daha dengeli olur.`
+          });
+        } else if (decisionKey === 'WAIT') {
+          alerts.push({
+            cls: 'alert-ok',
+            text: '🛡️ Net yön oluşmadığı için mevcut dağılımı korumak ve makas maliyeti ödememek en rasyonel adım.'
+          });
+        }
+
+        const box = document.getElementById('riskAlertsBox');
+        box.innerHTML = alerts.map((a) => `<div class="alert-pill ${a.cls}">${a.text}</div>`).join('');
+      }
+
+      function renderNewsList() {
+        const listEl = document.getElementById('newsList');
+        document.getElementById('newsCountBadge').textContent = `${headlines.length} Başlık`;
+        listEl.innerHTML = '';
+
+        headlines.forEach((item, index) => {
+          const analysis = analyzeSingleHeadline(item.title);
+          const row = document.createElement('div');
+          row.className = `news-item ${item.checked ? '' : 'disabled-item'}`;
+
+          const left = document.createElement('div');
+          left.className = 'news-left';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.className = 'news-check';
+          cb.checked = item.checked;
+          cb.addEventListener('change', () => {
+            headlines[index].checked = cb.checked;
+            row.className = `news-item ${cb.checked ? '' : 'disabled-item'}`;
+          });
+
+          const textWrap = document.createElement('div');
+          const titleDiv = document.createElement('div');
+          titleDiv.className = 'news-headline';
+          titleDiv.textContent = item.title;
+
+          const metaDiv = document.createElement('div');
+          metaDiv.className = 'news-meta';
+          metaDiv.innerHTML = `<span>${item.source} • ${item.time}</span>` +
+            analysis.tags.map((tg) => `<span class="tag ${tg.cls}">${tg.label}</span>`).join('');
+
+          textWrap.appendChild(titleDiv);
+          textWrap.appendChild(metaDiv);
+          left.appendChild(cb);
+          left.appendChild(textWrap);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-sm';
+          delBtn.textContent = 'Sil';
+          delBtn.addEventListener('click', () => {
+            headlines.splice(index, 1);
+            renderNewsList();
+          });
+
+          row.appendChild(left);
+          row.appendChild(delBtn);
+          listEl.appendChild(row);
+        });
+      }
+
+      function computeTotals() {
+        const activeList = headlines.filter((h) => h.checked);
+        let usd = 0;
+        let eur = 0;
+        let gold = 0;
+        const positives = [];
+        const negatives = [];
+
+        activeList.forEach((item) => {
+          const r = analyzeSingleHeadline(item.title);
+          usd += r.usd;
+          eur += r.eur;
+          gold += r.gold;
+          if (r.usd > 0 || r.eur > 0 || r.gold > 0) positives.push(item.title);
+          if (r.usd < 0 || r.eur < 0 || r.gold < 0) negatives.push(item.title);
+        });
+
+        const scores = [
+          { key: 'USD', name: 'DOLARA YÖNEL', val: usd, cls: 'USD' },
+          { key: 'EUR', name: 'EUROYA YÖNEL', val: eur, cls: 'EUR' },
+          { key: 'GOLD', name: 'ALTINA YÖNEL', val: gold, cls: 'GOLD' }
+        ].sort((a, b) => b.val - a.val);
+
+        const top = scores[0];
+        const second = scores[1];
+        const diff = top.val - second.val;
+        const isActionable = activeList.length > 0 && top.val >= 2 && diff >= 2;
+
+        return {
+          activeList,
+          usd,
+          eur,
+          gold,
+          top,
+          second,
+          diff,
+          decisionKey: isActionable ? top.key : 'WAIT',
+          positives,
+          negatives
+        };
+      }
+
+      function renderLocalThinkingChain(calc) {
+        const p = getPortfolioState();
+        const stepSize = p.profile === 'conservative' ? '%5–10' : p.profile === 'balanced' ? '%10–15' : '%15–25';
+
+        const s1 = calc.activeList.length === 0
+          ? 'Seçili başlık bulunmadığı için veri akışı boş.'
+          : `Skor dağılımı → <strong>Dolar: ${calc.usd >= 0 ? '+' : ''}${calc.usd}</strong>, <strong>Euro: ${calc.eur >= 0 ? '+' : ''}${calc.eur}</strong>, <strong>Altın: ${calc.gold >= 0 ? '+' : ''}${calc.gold}</strong>. En güçlü aday ile ikinci arasındaki fark <strong>${calc.diff} puan</strong>.`;
+
+        const s2 = calc.decisionKey === 'WAIT'
+          ? 'Başlıklarda hem destekleyici hem baskılayıcı faktörler aynı anda çalışıyor (örneğin yüksek faiz baskısına karşı güvenli liman talebi). Yön netleşmeden yapılan işlem makas kaybına yol açabilir.'
+          : `Seçili haberlerin net ağırlığı <strong>${calc.top.key}</strong> tarafına kaymış durumda; ancak manşetlerin piyasada kısmen fiyatlanmış olma ihtimaline karşı tek seferde tüm nakitle giriş yapılmamalı.`;
+
+        const s3 = calc.decisionKey === 'WAIT'
+          ? `Mevcut dağılımınızı (USD %${p.usd} • EUR %${p.eur} • Altın %${p.gold} • TL %${p.tryCash}) bozmadan <strong>beklemede kalın</strong>.`
+          : `<strong>${calc.top.name}</strong> sinyali doğrultusunda, risk profilinize göre portföyün <strong>${stepSize}</strong> kadarlık kısmını kademeli olarak kaydırmak en dengeli hamledir.`;
+
+        document.getElementById('thinkingEngineTag').textContent = 'Yerel Mantık Zinciri';
+        document.getElementById('thinkingOutput').innerHTML = `
+          <div class="thinking-step"><strong>1. Güç Dengesi &amp; Çelişki Tespiti</strong>${s1}</div>
+          <div class="thinking-step"><strong>2. Tuzak &amp; Fiyatlama Kontrolü</strong>${s2}</div>
+          <div class="thinking-step"><strong>3. Portföy Bazlı Aksiyon Önerisi</strong>${s3}</div>
+        `;
+      }
+
+      function evaluateTotalHeadlines() {
+        const calc = computeTotals();
+
+        document.getElementById('analyzedCountBadge').textContent = `${calc.activeList.length} Haber Değerlendirildi`;
+        document.getElementById('scoreUsdText').textContent = `${calc.usd > 0 ? '+' : ''}${calc.usd} Puan`;
+        document.getElementById('scoreEurText').textContent = `${calc.eur > 0 ? '+' : ''}${calc.eur} Puan`;
+        document.getElementById('scoreGoldText').textContent = `${calc.gold > 0 ? '+' : ''}${calc.gold} Puan`;
+
+        const clampPct = (v) => Math.max(8, Math.min(96, 50 + v * 7));
+        document.getElementById('barUsd').style.width = `${clampPct(calc.usd)}%`;
+        document.getElementById('barEur').style.width = `${clampPct(calc.eur)}%`;
+        document.getElementById('barGold').style.width = `${clampPct(calc.gold)}%`;
+
+        const box = document.getElementById('decisionBox');
+        const verdictEl = document.getElementById('decisionVerdict');
+        const reasonEl = document.getElementById('decisionReason');
+
+        if (calc.decisionKey === 'WAIT') {
+          box.className = 'decision-box mode-WAIT';
+          verdictEl.className = 'decision-verdict verdict-WAIT';
+          verdictEl.textContent = 'DUR, BİR ŞEY YAPMA (BEKLE)';
+          reasonEl.innerHTML = calc.activeList.length === 0
+            ? 'Değerlendirme için listeden en az bir başlık seçin.'
+            : `Zıt yönlü haberler birbirini dengeliyor (En yüksek skor: <strong>${calc.top.val}</strong>, fark: <strong>${calc.diff}</strong>). Yön netleşene kadar beklemek daha güvenli.`;
+        } else {
+          box.className = `decision-box mode-${calc.top.cls}`;
+          verdictEl.className = `decision-verdict verdict-${calc.top.cls}`;
+          verdictEl.textContent = `👉 ${calc.top.name}`;
+          const mapMsg = {
+            USD: 'Faiz/enflasyon ve küresel dolar talebi ağırlığı <strong>Dolar</strong> lehine net fark oluşturdu.',
+            EUR: 'Parite ve Avrupa merkez bankası beklentileri <strong>Euro</strong> lehine öne çıktı.',
+            GOLD: 'Güvenli liman talebi ve jeopolitik/faiz dinamikleri <strong>Altın</strong> lehine ağır bastı.'
+          };
+          reasonEl.innerHTML = `${mapMsg[calc.top.key]} (Net Fark: <strong>+${calc.diff} Puan</strong>)`;
+        }
+
+        renderLocalThinkingChain(calc);
+        evaluateRiskRules(calc.decisionKey);
+      }
+
+      async function runDeepThinkingAssistant() {
+        evaluateTotalHeadlines();
+        const calc = computeTotals();
+        const apiKey = (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+
+        if (!apiKey) {
+          document.getElementById('apiDrawer').classList.add('open');
+          document.getElementById('thinkingEngineTag').textContent = 'Yerel Mantık (API Key Yok)';
+          return;
+        }
+
+        if (calc.activeList.length === 0) return;
+
+        const btn = document.getElementById('btnDeepThink');
+        btn.disabled = true;
+        btn.textContent = '🧠 Düşünüyor...';
+        document.getElementById('thinkingEngineTag').textContent = 'Gemini AI Düşünüyor...';
+
+        const p = getPortfolioState();
+        const bulletNews = calc.activeList.map((h, i) => `${i + 1}. ${h.title}`).join('\n');
+
+        const promptText = `Sen Dolar, Euro ve Altın odaklı temkinli bir finansal risk asistanısın. Yatırım tavsiyesi vermeden sadece risk ve senaryo analizi yap.
+Seçili Haber Başlıkları:
+${bulletNews}
+
+Kullanıcının Mevcut Portföyü: Dolar %${p.usd}, Euro %${p.eur}, Altın %${p.gold}, TL Nakit %${p.tryCash}. Risk Profili: ${p.profile}.
+
+Lütfen yanıtını TAM OLARAK şu 3 başlık altında kısa, net ve Türkçe ver (her madde 2 cümleyi geçmesin):
+ADIM1: [Haberler arasındaki ana güç dengesi ve gizli çelişki nedir?]
+ADIM2: [Piyasa tuzağı, makas riski veya beklenti fiyatlaması uyarısı nedir?]
+ADIM3: [DOLARA YÖNEL / EUROYA YÖNEL / ALTINA YÖNEL / DUR BEKLE seçeneklerinden hangisi portföye göre daha mantıklı ve nasıl uygulanmalı?]`;
+
+        const candidates = [
+          { version: 'v1', model: 'gemini-2.5-flash' },
+          { version: 'v1beta', model: 'gemini-2.5-flash' },
+          { version: 'v1', model: 'gemini-flash-latest' },
+          { version: 'v1beta', model: 'gemini-flash-latest' }
+        ];
+
+        try {
+          let data = null;
+          let lastStatus = 0;
+          let usedLabel = '';
+
+          for (const c of candidates) {
+            const endpoint = `https://generativelanguage.googleapis.com/${c.version}/models/${c.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: { temperature: 0.3, maxOutputTokens: 450 }
+              })
+            });
+            lastStatus = res.status;
+            if (res.ok) {
+              data = await res.json();
+              usedLabel = `${c.version}/${c.model}`;
+              break;
+            }
+            if (res.status !== 404) {
+              throw new Error(`API Hatası (${res.status})`);
+            }
+          }
+
+          if (!data) {
+            throw new Error(`API Hatası (${lastStatus})`);
+          }
+
+          const rawReply = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          if (!rawReply) throw new Error('Boş yanıt');
+
+          const m1 = rawReply.match(/ADIM1:\s*(.+)/i)?.[1] || rawReply;
+          const m2 = rawReply.match(/ADIM2:\s*(.+)/i)?.[1] || 'Veri ve merkez bankası takvimine karşı kademeli hareket önerilir.';
+          const m3 = rawReply.match(/ADIM3:\s*(.+)/i)?.[1] || 'Mevcut risk sınırları içinde kalınız.';
+
+          document.getElementById('thinkingEngineTag').textContent = `Gemini AI (${usedLabel || 'Aktif'})`;
+          document.getElementById('thinkingOutput').innerHTML = `
+            <div class="thinking-step"><strong>1. AI Güç Dengesi &amp; Çelişki Analizi</strong>${m1}</div>
+            <div class="thinking-step"><strong>2. AI Tuzak &amp; Beklenti Kontrolü</strong>${m2}</div>
+            <div class="thinking-step"><strong>3. AI Portföy &amp; Karar Önerisi</strong>${m3}</div>
+          `;
+        } catch (err) {
+          document.getElementById('thinkingEngineTag').textContent = 'API Hatası • Yerel Yedek';
+          const outEl = document.getElementById('thinkingOutput');
+          outEl.insertAdjacentHTML('afterbegin', `<div class="alert-pill alert-danger">Gemini API bağlantısı başarısız (${err.message}). API anahtarınızı kontrol edin; yerel analiz aktif kaldı.</div>`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '🧠 DÜŞÜNEN ASİSTAN YORUMLASIN';
+        }
+      }
+
+      function syncApiKeyUI() {
+        const saved = (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+        const badge = document.getElementById('apiKeyStatusBadge');
+        const pill = document.getElementById('aiModePill');
+        if (saved) {
+          document.getElementById('apiKeyInput').value = saved;
+          badge.textContent = 'Gemini API Anahtarı Kayıtlı';
+          badge.style.color = '#6ee7b7';
+          pill.textContent = 'GEMINI AI + YEREL MOTOR';
+        } else {
+          document.getElementById('apiKeyInput').value = '';
+          badge.textContent = 'Anahtar Girilmedi (Yerel Motor Aktif)';
+          badge.style.color = '';
+          pill.textContent = 'YEREL MANTIK MOTORU';
+        }
+      }
+
+      document.getElementById('btnToggleApiDrawer').addEventListener('click', () => {
+        document.getElementById('apiDrawer').classList.toggle('open');
+      });
+
+      document.getElementById('btnSaveApiKey').addEventListener('click', () => {
+        const val = document.getElementById('apiKeyInput').value.trim();
+        if (val) {
+          localStorage.setItem(STORAGE_KEY_API, val);
+          syncApiKeyUI();
+          document.getElementById('apiDrawer').classList.remove('open');
+        }
+      });
+
+      document.getElementById('btnClearApiKey').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY_API);
+        syncApiKeyUI();
+      });
+
+      function restorePortfolio() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_PORTFOLIO);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          if (typeof p.usd === 'number') document.getElementById('pctUsd').value = p.usd;
+          if (typeof p.eur === 'number') document.getElementById('pctEur').value = p.eur;
+          if (typeof p.gold === 'number') document.getElementById('pctGold').value = p.gold;
+          if (typeof p.tryCash === 'number') document.getElementById('pctTry').value = p.tryCash;
+          if (p.profile) document.getElementById('riskProfileSelect').value = p.profile;
+        } catch (_) {}
+      }
+
+      ['pctUsd', 'pctEur', 'pctGold', 'pctTry', 'riskProfileSelect'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => evaluateTotalHeadlines());
+        document.getElementById(id).addEventListener('change', () => evaluateTotalHeadlines());
+      });
+
+      document.getElementById('autoRefreshSelect').addEventListener('change', configureAutoRefresh);
+      document.getElementById('btnFetchLive').addEventListener('click', fetchLiveHeadlines);
+      document.getElementById('btnEvaluateTotal').addEventListener('click', evaluateTotalHeadlines);
+      document.getElementById('btnDeepThink').addEventListener('click', runDeepThinkingAssistant);
+
+      const addCustom = () => {
+        const inp = document.getElementById('customHeadlineInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        headlines.unshift({
+          id: `custom_${Date.now()}`,
+          source: 'Manuel Giriş',
+          time: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+          title: val,
+          checked: true
+        });
+        inp.value = '';
+        renderNewsList();
+        evaluateTotalHeadlines();
+      };
+
+      document.getElementById('btnAddHeadline').addEventListener('click', addCustom);
+      document.getElementById('customHeadlineInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addCustom();
+        }
+      });
+
+      syncApiKeyUI();
+      restorePortfolio();
+      configureAutoRefresh();
+      fetchLiveHeadlines();
+    })();
+  </script>
+</body>
+</html>

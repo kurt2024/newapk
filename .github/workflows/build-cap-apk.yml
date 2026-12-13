@@ -1,0 +1,37 @@
+name: Build piyasa robotu Capacitor APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode 512x512 icon
+        run: |
+          if [ -f "www/icon-512-base64.txt" ]; then
+            sed -n '2p' www/icon-512-base64.txt | base64 -d > www/icon-512.png || true
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "17"
+          distribution: "temurin"
+      - name: Install and sync Capacitor
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Assemble Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piyasarobotu-cap-apk
+          path: android/app/build/outputs/apk/debug/*.apk
